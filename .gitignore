@@ -1,0 +1,23 @@
+# Simulation artifacts
+*.vcd
+work/
+transcript
+vsim.wlf
+
+# Quartus build output
+output_files/
+db/
+incremental_db/
+*.qpf
+*.rpt
+*.pin
+*.smsg
+*.summary
+
+# Build artifacts
+*.elf
+*.o
+*.hex_raw
+
+# Python
+__pycache__/
