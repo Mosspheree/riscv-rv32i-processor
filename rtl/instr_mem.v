@@ -24,8 +24,8 @@ module instr_mem #(
 
     initial begin
         // Zero-initialize then load program
-        integer i;
-        for (i = 0; i < MEM_SIZE; i = i + 1)
+
+        for (integer i = 0; i < MEM_SIZE; i = i + 1)
             mem[i] = 32'h00000013; // NOP (ADDI x0, x0, 0)
         $readmemh(MEM_FILE, mem);
     end

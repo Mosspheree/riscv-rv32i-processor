@@ -66,7 +66,7 @@ module data_mem #(
     end
 
     // ── Synchronous Read with Sign/Zero Extension ─────────────────────────
-    always @(posedge clk) begin
+    always @(*) begin
         if (mem_read) begin
             case (mem_size)
                 3'b000: begin // LB (signed)
