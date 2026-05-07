@@ -1,0 +1,8 @@
+// Default stub program: NOP sled + infinite loop (halt)
+// Replace by running: cd sw/hello_world && make
+// ADDI x0, x0, 0  (NOP)
+00000013
+00000013
+00000013
+// JAL x0, 0  (halt — jump to self)
+0000006f
