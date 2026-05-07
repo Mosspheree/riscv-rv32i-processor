@@ -30,10 +30,10 @@ CFLAGS  := $(ARCH) -O2 -Wall -ffreestanding -nostdlib -nostartfiles
 LDFLAGS := $(ARCH) -T ../common/linker.ld -nostdlib
 
 SRC_DIR := ../common
-SRCS    := $(SRC_DIR)/crt0.S main.c
+SRCS    := $(SRC_DIR)/crt0.S $(SRC_DIR)/syscalls.c main.c
 TARGET  := hello_world
 
-.PHONY: all hex disasm clean
+.PHONY: all hex disasm clean clean-all
 
 all: $(TARGET).elf $(TARGET).hex
 
@@ -57,3 +57,7 @@ disasm: $(TARGET).elf
 
 clean:
 	rm -f $(TARGET).elf $(TARGET).hex $(TARGET).hex_raw
+
+# Also removes the copy in rtl/ (useful before committing)
+clean-all: clean
+	rm -f ../../rtl/instr_mem.hex
