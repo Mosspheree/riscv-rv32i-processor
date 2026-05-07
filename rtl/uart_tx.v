@@ -80,9 +80,9 @@ module uart_tx #(
             // Read: status register
             if (cs && mem_read) begin
                 if (addr[2] == 1'b0)
-                    read_data <= {31'b0, busy};  // 0x00 = DATA (returns 0), 0x04 = STATUS
+                    read_data <= 32'b0;           // UART_DATA is write-only, reads back 0
                 else
-                    read_data <= {31'b0, busy};
+                    read_data <= {31'b0, busy};   // UART_STATUS: bit 0 = tx_busy
             end
 
             // Write: load byte and start transmission
