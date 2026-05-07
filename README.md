@@ -3,6 +3,30 @@
 
 ---
 
+## Prerequisites
+
+| Tool | Version | Purpose |
+|---|---|---|
+| [Icarus Verilog](https://github.com/steveicarus/iverilog) | ≥ 11 | RTL simulation (free) |
+| [GTKWave](http://gtkwave.sourceforge.net/) | any | Waveform viewing |
+| [Quartus Prime Lite](https://www.intel.com/content/www/us/en/products/details/fpga/development-tools/quartus-prime/resource.html) | 21+ | FPGA synthesis (free edition) |
+| [RISC-V GNU Toolchain](https://github.com/riscv-collab/riscv-gnu-toolchain) | any | C cross-compiler |
+| Python 3 | ≥ 3.6 | ELF-to-hex conversion script |
+
+**Ubuntu/Debian quick install:**
+```bash
+# Simulation tools
+sudo apt install iverilog gtkwave
+
+# RISC-V cross-compiler (64-bit toolchain with 32-bit multilib)
+sudo apt install gcc-riscv64-unknown-elf
+
+# If you need riscv32 specifically, build from source:
+# https://github.com/riscv-collab/riscv-gnu-toolchain
+```
+
+---
+
 ## Project Structure
 
 ```
@@ -205,6 +229,31 @@ screen /dev/ttyUSB0 115200
 - [ ] **RTL Simulation** — run `sim_all.tcl`, confirm `PASS: 43 FAIL: 0`
 - [ ] **Resource Utilization** — confirm `< 15%` LEs in Quartus Compilation Report
 - [ ] **Physical Validation** — UART prints "Hello World" + Fibonacci on DE10-Lite
+
+---
+
+## Troubleshooting
+
+**`$readmemh: can't open file "instr_mem.hex"`**
+The instruction memory hex file is missing. Either build the C software (`cd sw/hello_world && make`) or use one of the sim hex files:
+```bash
+cp sim/prog_arithmetic.hex rtl/instr_mem.hex
+```
+
+**`undefined reference to '_write'` when building C software**
+`syscalls.c` must be in the build. It's already wired into `sw/hello_world/Makefile` — make sure you didn't remove it from `SRCS`.
+
+**Icarus Verilog fails with `unknown module type`**
+Compile all RTL files together. The `sim/Makefile` handles this. Running `iverilog tb/tb_alu.v` alone won't work — the RTL modules must be included.
+
+**ModelSim: `vsim -do sim_all.tcl` shows wrong pass count**
+Run from inside the `sim/` directory. The TCL script uses relative paths to find testbenches and hex files.
+
+**UART output garbled on DE10-Lite**
+Verify the USB-Serial adapter is connected to **GPIO_0 pin 1** (not pin 0 — they're adjacent). Baud rate must be **115200 8N1**, no hardware flow control.
+
+**Quartus: timing fails at 50 MHz after adding logic**
+The critical path is typically through the ALU → branch comparator → PC mux. Check TimeQuest for the failing path. Reducing combinational depth in `riscv_core.v` (stage 3) usually fixes it.
 
 ---
 
