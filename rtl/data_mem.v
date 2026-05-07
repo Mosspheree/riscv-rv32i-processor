@@ -65,41 +65,43 @@ module data_mem #(
         end
     end
 
-    // ── Synchronous Read with Sign/Zero Extension ─────────────────────────
+    // ── Combinational Read with Sign/Zero Extension ───────────────────────
     always @(*) begin
         if (mem_read) begin
             case (mem_size)
                 3'b000: begin // LB (signed)
                     case (byte_off)
-                        2'b00: read_data <= {{24{mem[word_addr][ 7]}}, mem[word_addr][ 7: 0]};
-                        2'b01: read_data <= {{24{mem[word_addr][15]}}, mem[word_addr][15: 8]};
-                        2'b10: read_data <= {{24{mem[word_addr][23]}}, mem[word_addr][23:16]};
-                        2'b11: read_data <= {{24{mem[word_addr][31]}}, mem[word_addr][31:24]};
+                        2'b00: read_data = {{24{mem[word_addr][ 7]}}, mem[word_addr][ 7: 0]};
+                        2'b01: read_data = {{24{mem[word_addr][15]}}, mem[word_addr][15: 8]};
+                        2'b10: read_data = {{24{mem[word_addr][23]}}, mem[word_addr][23:16]};
+                        2'b11: read_data = {{24{mem[word_addr][31]}}, mem[word_addr][31:24]};
                     endcase
                 end
                 3'b001: begin // LH (signed)
                     case (byte_off[1])
-                        1'b0: read_data <= {{16{mem[word_addr][15]}}, mem[word_addr][15: 0]};
-                        1'b1: read_data <= {{16{mem[word_addr][31]}}, mem[word_addr][31:16]};
+                        1'b0: read_data = {{16{mem[word_addr][15]}}, mem[word_addr][15: 0]};
+                        1'b1: read_data = {{16{mem[word_addr][31]}}, mem[word_addr][31:16]};
                     endcase
                 end
-                3'b010: read_data <= mem[word_addr]; // LW
+                3'b010: read_data = mem[word_addr]; // LW
                 3'b100: begin // LBU (unsigned)
                     case (byte_off)
-                        2'b00: read_data <= {24'b0, mem[word_addr][ 7: 0]};
-                        2'b01: read_data <= {24'b0, mem[word_addr][15: 8]};
-                        2'b10: read_data <= {24'b0, mem[word_addr][23:16]};
-                        2'b11: read_data <= {24'b0, mem[word_addr][31:24]};
+                        2'b00: read_data = {24'b0, mem[word_addr][ 7: 0]};
+                        2'b01: read_data = {24'b0, mem[word_addr][15: 8]};
+                        2'b10: read_data = {24'b0, mem[word_addr][23:16]};
+                        2'b11: read_data = {24'b0, mem[word_addr][31:24]};
                     endcase
                 end
                 3'b101: begin // LHU (unsigned)
                     case (byte_off[1])
-                        1'b0: read_data <= {16'b0, mem[word_addr][15: 0]};
-                        1'b1: read_data <= {16'b0, mem[word_addr][31:16]};
+                        1'b0: read_data = {16'b0, mem[word_addr][15: 0]};
+                        1'b1: read_data = {16'b0, mem[word_addr][31:16]};
                     endcase
                 end
-                default: read_data <= mem[word_addr];
+                default: read_data = mem[word_addr];
             endcase
+        end else begin
+            read_data = 32'b0;
         end
     end
 
